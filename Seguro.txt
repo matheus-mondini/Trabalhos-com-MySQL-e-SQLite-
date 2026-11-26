@@ -1,0 +1,38 @@
+A seguradora "Amassa Tudo Seguros" está migrando seu sistema antigo (que rodava localmente em arquivo) para um servidor central. Durante a transição, você foi contratado para desenvolver um sistema em Python que funcione tanto com SQLite (Versão 1) quanto com MySQL (Versão 2).
+
+Ao abrir o programa, o usuário deve escolher qual versão deseja usar. A partir daí, todas as telas e comandos do sistema devem funcionar exatamente da mesma forma.
+
+1. Estrutura do Banco de Dados (Tabelas):
+
+Tabela CLIENTES: ID (Chave Primária), NOME, CPF, MODELO_CARRO, PLACA e VALOR_FRANQUIA.
+
+Tabela SINISTROS: ID (Chave Primária), ID_CLIENTE (Chave Estrangeira), DESCRICAO (ex: colisão, roubo, vidro quebrado), DATA_OCORRENCIA, VALOR_PREJUIZO e STATUS (ex: "Em Análise", "Aprovado", "Concluído").
+
+2. Menu Inicial (Escolha do Banco):
+
+1 - Versão 1 (SQLite - Banco Local)
+
+2 - Versão 2 (MySQL - Servidor)
+
+3. Menu Principal do Sistema:
+
+Cadastrar Cliente e Veículo
+
+Listar Clientes Cadastrados
+
+Registrar Sinistro
+
+Listar Sinistros (mostrando o nome do cliente e a placa do carro)
+
+Atualizar Status do Sinistro
+
+Excluir Cliente
+
+Sair
+
+Regra de Negócio (Cálculo da Franquia):
+Ao registrar um sinistro (opção 3), o sistema deve buscar o VALOR_FRANQUIA do cliente no banco e comparar com o VALOR_PREJUIZO:
+
+Se o prejuízo for maior que a franquia: informe quanto o cliente pagará (a franquia) e quanto a seguradora vai cobrir (prejuízo - franquia).
+
+Se o prejuízo for menor ou igual à franquia: avise que não compensa acionar o seguro, pois o conserto é mais barato que a franquia.
