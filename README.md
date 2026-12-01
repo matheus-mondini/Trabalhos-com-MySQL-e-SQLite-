@@ -7,3 +7,6 @@ Atualmente estou trabalhando no projeto de seguro de carros seguindo a seguinte 
 2- Se o prejuízo for menor ou igual à franquia: avise que não compensa acionar o seguro, pois o conserto é mais barato que a franquia.
 
 Entretanto tenho alguns erros na questão do SQLite, tanto na conexão quanto no calculo do item 1.
+
+
+*UPDATE:* Finalizei  a atividade! Muito obrigado a todos que me ajudaram!!!
