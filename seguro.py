@@ -123,12 +123,7 @@ def listar_clientes():
         else:
             for i in clientes:
                 print(f"""
-ID: {i['ID']}, 
-Nome: {i['NOME']}, 
-CPF: {i['CPF']}, 
-Modelo do Carro: {i['MODELO_CARRO']}, 
-Placa do Carro: {i['PLACA_CARRO']}, 
-Valor da Franquia: {i['VALOR_FRANQUIA']}""")
+ID: {i['ID']}|Nome: {i['NOME']}|CPF: {i['CPF']}|Modelo do Carro: {i['MODELO_CARRO']}|Placa do Carro: {i['PLACA_CARRO']}|Valor da Franquia: {i['VALOR_FRANQUIA']}""")
     elif opcaodb == 2:
         sql = "SELECT * FROM CLIENTES;"
         clientes = SQLite.execute_query(sql)
@@ -137,25 +132,30 @@ Valor da Franquia: {i['VALOR_FRANQUIA']}""")
         else:
             for i in clientes:
                 print(f"""
-ID: {i['ID']}, 
-Nome: {i['NOME']}, 
-CPF: {i['CPF']}, 
-Modelo do Carro: {i['MODELO_CARRO']}, 
-Placa do Carro: {i['PLACA_CARRO']}, 
-Valor da Franquia: {i['VALOR_FRANQUIA']}""")
+ID: {i['ID']}|Nome: {i['NOME']}|CPF: {i['CPF']}|Modelo do Carro: {i['MODELO_CARRO']}|Placa do Carro: {i['PLACA_CARRO']}|Valor da Franquia: {i['VALOR_FRANQUIA']}""")
     continuar = input("Aperte Enter para continuar")
     os.system("cls")
 
 def registrar_sinistro():
     print("--- REGISTRAR SINISTRO ---")
-    sql = "SELECT * FROM CLIENTES;"
-    clientes = MySQL.execute_query(sql)
-    if not clientes:
+    if opcaodb == 1:
+        sql = "SELECT * FROM CLIENTES;"
+        clientes = MySQL.execute_query(sql)
+        if not clientes:
             print("Sem clientes cadastrados")
-    else:
-        for i in clientes:
-            print(f"""
-ID: {i['ID']}, Nome: {i['NOME']}, Modelo do Carro: {i['MODELO_CARRO']}, Placa do Carro: {i['PLACA_CARRO']}, Valor da Franquia: {i['VALOR_FRANQUIA']}""")
+        else:
+            for i in clientes:
+                print(f"""
+ID: {i['ID']}|Nome: {i['NOME']}|Modelo do Carro: {i['MODELO_CARRO']}|Placa do Carro: {i['PLACA_CARRO']}|Valor da Franquia: {i['VALOR_FRANQUIA']}""")
+    elif opcaodb == 2:
+        sql = "SELECT * FROM CLIENTES;"
+        clientes = SQLite.execute_query(sql)
+        if not clientes:
+            print("Sem clientes cadastrados")
+        else:
+            for i in clientes:
+                print(f"""
+ID: {i['ID']}|Nome: {i['NOME']}|Modelo do Carro: {i['MODELO_CARRO']}|Placa do Carro: {i['PLACA_CARRO']}|Valor da Franquia: {i['VALOR_FRANQUIA']}""")
     id_cliente = int(input("Digite o ID do cliente: "))
     descricao = input("Digite a descrição do sinistro: ")
     data_ocorrencia = input("Digite a data da ocorrência (YYYY-MM-DD): ")
@@ -164,22 +164,38 @@ ID: {i['ID']}, Nome: {i['NOME']}, Modelo do Carro: {i['MODELO_CARRO']}, Placa do
     if opcaodb == 1:
         sql = f"INSERT INTO SINISTROS (ID_CLIENTE, DESCRICAO, DATA_OCORRENCIA, VALOR_PREJUIZO) VALUES ({id_cliente}, '{descricao}', '{data_ocorrencia}', {valor_prejuizo});"
         MySQL.execute_non_query(sql)
+        sql = f"SELECT VALOR_FRANQUIA FROM CLIENTES WHERE ID = {id_cliente};"
+        MySQL.execute_query(sql)
     elif opcaodb == 2:
         sql = f"INSERT INTO SINISTROS (ID_CLIENTE, DESCRICAO, DATA_OCORRENCIA, VALOR_PREJUIZO) VALUES ({id_cliente}, '{descricao}', '{data_ocorrencia}', {valor_prejuizo});"
         SQLite.execute_non_query(sql)
+        sql = f"SELECT VALOR_FRANQUIA FROM CLIENTES WHERE ID = {id_cliente};"
+        SQLite.execute_query(sql)
 
     print("Sinistro registrado com sucesso!")
 
     print("ATENÇÃO!!!")
-    sql = f"SELECT VALOR_FRANQUIA FROM CLIENTES WHERE ID = {id_cliente};"
-    if valor_prejuizo <= MySQL.execute_query(sql)[0]['VALOR_FRANQUIA']:
-        print("Não compensa acionar o seguro, pois o conserto é mais barato que a franquia.")
+    if opcaodb == 1 and valor_prejuizo <= MySQL.execute_query(sql)[0]['VALOR_FRANQUIA']:
+        sql = f"SELECT VALOR_FRANQUIA FROM CLIENTES WHERE ID = {id_cliente};"
+        if valor_prejuizo <= MySQL.execute_query(sql)[0]['VALOR_FRANQUIA']:
+            print("Não compensa acionar o seguro, pois o conserto é mais barato que a franquia.")
+    elif opcaodb == 2 and valor_prejuizo <= SQLite.execute_query(sql)[0]['VALOR_FRANQUIA']:
+        sql = f"SELECT VALOR_FRANQUIA FROM CLIENTES WHERE ID = {id_cliente};"
+        if valor_prejuizo <= SQLite.execute_query(sql)[0]['VALOR_FRANQUIA']:
+            print("Não compensa acionar o seguro, pois o conserto é mais barato que a franquia.")
     else:
-        print(f"""
+        if opcaodb == 1:
+            print(f"""
 Prejuízo maior que a franquia, compensa acionar o seguro. 
 Prejuízo de {valor_prejuizo}
 Cliente pagará a franquia de R$ {MySQL.execute_query(sql)[0]['VALOR_FRANQUIA']}
 Seguradora pagará {(valor_prejuizo - MySQL.execute_query(sql)[0]['VALOR_FRANQUIA'])}.""")
+        elif opcaodb == 2:
+            print(f"""
+Prejuízo maior que a franquia, compensa acionar o seguro. 
+Prejuízo de {valor_prejuizo}
+Cliente pagará a franquia de R$ {SQLite.execute_query(sql)[0]['VALOR_FRANQUIA']}
+Seguradora pagará {(valor_prejuizo - SQLite.execute_query(sql)[0]['VALOR_FRANQUIA'])}.""")
     continuar = input("Aperte Enter para continuar")
     os.system("cls")
 
@@ -195,10 +211,7 @@ sinistros LEFT JOIN clientes ON sinistros.ID = clientes.ID;"""
         else:
             for i in sinistros:
                 print(f"""
-Nome do Cliente: {i['NOME']},
-Placa do Carro: {i['PLACA_CARRO']},
-Descrição do Sinistro: {i['DESCRICAO']},
-Status do seguro: {i['STATUS']}""")
+Nome do Cliente: {i['NOME']}|Placa do Carro: {i['PLACA_CARRO']}|Descrição do Sinistro: {i['DESCRICAO']}|Status do seguro: {i['STATUS']}""")
 
     elif opcaodb == 2:
         sql = """
@@ -211,10 +224,7 @@ sinistros LEFT JOIN clientes ON sinistros.ID = clientes.ID;
         else:
             for i in sinistros:
                 print(f"""
-ID: {i['ID']},
-Nome do Cliente: {i['NOME']},
-Placa do Carro: {i['PLACA_CARRO']},
-Status do seguro: {i['STATUS']}""")
+ID: {i['ID']}|Nome do Cliente: {i['NOME']}|Placa do Carro: {i['PLACA_CARRO']}|Status do seguro: {i['STATUS']}""")
     continuar = input("Aperte Enter para continuar")
     os.system("cls")
             
@@ -227,11 +237,7 @@ def atualizar_status_sinistro():
         clientes = MySQL.execute_query(sql)
         for i in clientes:
             print(f"""
-ID: {i['ID']}, 
-Nome: {i['NOME']}, ({i['PLACA_CARRO']}),
-Descrição do Sinistro: {i['DESCRICAO']},
-Status do seguro: {i['STATUS']},
-Valor da Franquia: {i['VALOR_FRANQUIA']}
+ID: {i['ID']}|Nome: {i['NOME']}, ({i['PLACA_CARRO']})|Descrição do Sinistro: {i['DESCRICAO']}|Valor da Franquia: {i['VALOR_FRANQUIA']}|Status do seguro: {i['STATUS']}
 """)
     elif opcaodb == 2:
         sql = """SELECT sinistros.*, clientes.NOME, clientes.PLACA_CARRO, clientes.VALOR_FRANQUIA FROM 
@@ -240,11 +246,7 @@ Valor da Franquia: {i['VALOR_FRANQUIA']}
         clientes = SQLite.execute_query(sql)
         for i in clientes:
             print(f"""
-ID: {i['ID']}, 
-Nome: {i['NOME']}, ({i['PLACA_CARRO']}),
-Descrição do Sinistro: {i['DESCRICAO']},
-Status do seguro: {i['STATUS']},
-Valor da Franquia: {i['VALOR_FRANQUIA']}
+ID: {i['ID']}|Nome: {i['NOME']}, ({i['PLACA_CARRO']})|Descrição do Sinistro: {i['DESCRICAO']}|Status do seguro: {i['STATUS']}|Valor da Franquia: {i['VALOR_FRANQUIA']}
 """)
     id_sinistro = int(input("Digite o ID do sinistro: "))
     novo_status = input("Digite o novo status (Em Análise, Aprovado, Rejeitado): ").title()
